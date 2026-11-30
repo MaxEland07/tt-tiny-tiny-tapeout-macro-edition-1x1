@@ -37,6 +37,30 @@ jobs:
       - name: GL test
         uses: TinyTapeout/tt-gds-action/gl_test@ttsky26d
 
+  formal:
+    needs: gds
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repo
+        uses: actions/checkout@v6
+
+      - name: Download the tile's netlist
+        uses: actions/download-artifact@v4
+        with:
+          name: GDS_logs
+          path: gds_logs
+
+      - name: Install the OSS CAD Suite
+        uses: YosysHQ/setup-oss-cad-suite@v3
+
+      - name: Get the standard cell timing library
+        run: |
+          mkdir -p "$HOME/pdk"
+          curl -sfL https://github.com/fossi-foundation/ciel-releases/releases/download/sky130-8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130_fd_sc_hd.tar.zst             | tar --zstd -x -C "$HOME/pdk" sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+
+      - name: Formal properties and equivalence
+        run: PDK_ROOT="$HOME/pdk" formal/run.sh "$(ls "$PWD"/gds_logs/runs/wokwi/final/nl/*.nl.v)"
+
   viewer:
     needs: gds
     runs-on: ubuntu-24.04

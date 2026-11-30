@@ -44,6 +44,10 @@
   "RUN_POST_GRT_DESIGN_REPAIR": 1,
   "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 50,
 
+  "//26": "LVS to the bottom of the macros. By default the macros are black boxes in the tile's LVS: only their pins are compared. With these two, magic extracts the transistors of the whole final GDS, the macros included, and netgen compares them with the tile's netlist plus the netlists of the four macros.",
+  "MAGIC_EXT_USE_GDS": true,
+  "LVS_INCLUDE_MARCO_NETLISTS": true,
+
   "//25": "The macros. Their sources and block configs are in blocks/.",
   "MACROS": {
     "mode_synth": {

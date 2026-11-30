@@ -1,0 +1,40 @@
+[tasks]
+counter
+lfsr
+lfsr_period
+scanner
+synth
+tile
+
+[options]
+mode prove
+depth 30
+lfsr_period: mode bmc
+lfsr_period: depth 310
+
+[engines]
+~lfsr_period: abc pdr
+lfsr_period: smtbmc boolector
+
+[script]
+counter: read_verilog -formal mode_counter.v
+lfsr: read_verilog -formal mode_lfsr.v
+lfsr_period: read_verilog -formal mode_lfsr.v
+scanner: read_verilog -formal mode_scanner.v
+synth: read_verilog -formal mode_synth.v
+tile: read_verilog -formal mode_counter.v mode_lfsr.v mode_scanner.v mode_synth.v project.v
+read_verilog -formal props.v
+counter: prep -top f_counter
+lfsr: prep -top f_lfsr
+lfsr_period: prep -top f_lfsr_period
+scanner: prep -top f_scanner
+synth: prep -top f_synth
+tile: prep -top f_tile
+
+[files]
+props.v
+../blocks/mode_counter/mode_counter.v
+../blocks/mode_lfsr/mode_lfsr.v
+../blocks/mode_scanner/mode_scanner.v
+../blocks/mode_synth/mode_synth.v
+../src/project.v

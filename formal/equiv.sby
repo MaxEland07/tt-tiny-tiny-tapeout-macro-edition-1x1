@@ -1,0 +1,80 @@
+[tasks]
+counter
+lfsr
+scanner
+synth
+tile
+
+[options]
+mode prove
+depth 30
+
+[engines]
+abc pdr
+
+[script]
+# gold: the Verilog sources
+counter: read_verilog mode_counter.v
+lfsr: read_verilog mode_lfsr.v
+scanner: read_verilog mode_scanner.v
+synth: read_verilog mode_synth.v
+tile: read_verilog macro_ports.v project.v
+counter: hierarchy -top mode_counter
+lfsr: hierarchy -top mode_lfsr
+scanner: hierarchy -top mode_scanner
+synth: hierarchy -top mode_synth
+tile: hierarchy -top tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1
+proc
+flatten
+counter: rename mode_counter gold_mode_counter
+lfsr: rename mode_lfsr gold_mode_lfsr
+scanner: rename mode_scanner gold_mode_scanner
+synth: expose mode_synth/w:step mode_synth/w:cnt
+synth: rename mode_synth gold_mode_synth
+tile: expose -evert tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/c:u_* tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:pre tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:noise tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:hb tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:ui_meta tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:ui_s tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:btn_meta tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:btn_s tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:a_prev
+tile: rename tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1 gold_tile
+
+# gate: the routed netlists, with the logic of each standard cell taken from the PDK's liberty file
+read_liberty -ignore_miss_func sky130_fd_sc_hd__tt_025C_1v80.lib
+read_verilog stubs.v
+counter: read_verilog mode_counter.nl.v
+lfsr: read_verilog mode_lfsr.nl.v
+scanner: read_verilog mode_scanner.nl.v
+synth: read_verilog mode_synth.named.nl.v
+tile: read_verilog tile.nl.v
+counter: flatten mode_counter
+lfsr: flatten mode_lfsr
+scanner: flatten mode_scanner
+synth: flatten mode_synth
+tile: flatten tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1
+counter: rename mode_counter gate_mode_counter
+lfsr: rename mode_lfsr gate_mode_lfsr
+scanner: rename mode_scanner gate_mode_scanner
+synth: expose mode_synth/w:step[[]* mode_synth/w:cnt[[]* mode_synth/w:mel[[]*
+synth: rename mode_synth gate_mode_synth
+tile: expose -evert tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/c:u_* tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:pre[[]* tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:noise[[]* tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:hb tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:ui_meta[[]* tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:mode[[]* tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:speed[[]* tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:data[[]* tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:btn_meta[[]* tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:btn_a tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:btn_b tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1/w:a_prev
+tile: rename tt_um_maxeland07_tiny_tiny_tapeout_macro_edition_1x1 gate_tile
+
+read_verilog -formal equiv.v
+counter: prep -flatten -top eq_counter
+lfsr: prep -flatten -top eq_lfsr
+scanner: prep -flatten -top eq_scanner
+synth: prep -flatten -top eq_synth
+tile: prep -flatten -top eq_tile
+
+[files]
+equiv.v
+stubs.v
+macro_ports.v
+work/sky130_fd_sc_hd__tt_025C_1v80.lib
+tile: work/tile.nl.v
+synth: work/mode_synth.named.nl.v
+../blocks/mode_counter/mode_counter.v
+../blocks/mode_lfsr/mode_lfsr.v
+../blocks/mode_scanner/mode_scanner.v
+../blocks/mode_synth/mode_synth.v
+../src/project.v
+../src/macros/mode_counter/mode_counter.nl.v
+../src/macros/mode_lfsr/mode_lfsr.nl.v
+../src/macros/mode_scanner/mode_scanner.nl.v
+../src/macros/mode_synth/mode_synth.nl.v
